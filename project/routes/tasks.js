@@ -1,95 +1,139 @@
+
 const express = require("express");
 const router = express.Router();
 
-let tasks = [
-  {
-    id: 1,
-    title: "Learn JavaScript",
-    description: "Practice variables, functions, and arrays",
-    completed: false
-  },
-  {
-    id: 2,
-    title: "Study Express.js",
-    description: "Understand routes and REST APIs",
-    completed: false
+// Import Task model
+const Task = require("../models/Task");
+
+// GET /api/tasks - Get all tasks
+router.get("/", async (req, res, next) => {
+  try {
+    const tasks = await Task.find();
+
+    res.status(200).json(tasks);
+  } catch (error) {
+    next(error);
   }
-];
-
-let nextId = 3;
-
-// GET /api/tasks - get all tasks
-router.get("/", (req, res) => {
-  res.json(tasks);
 });
 
-// GET /api/tasks/:id - get one task
-router.get("/:id", (req, res) => {
-  const task = tasks.find(t => t.id === Number(req.params.id));
-  if (!task) {
-    return res.status(404).json({ message: "Task not found" });
+// GET /api/tasks/:id - Get a single task
+router.get("/:id", async (req, res, next) => {
+  try {
+    const task = await Task.findById(req.params.id);
+
+    if (!task) {
+      return res.status(404).json({
+        message: "Task not found"
+      });
+    }
+
+    res.status(200).json(task);
+  } catch (error) {
+    next(error);
   }
-  res.json(task);
 });
 
-// POST /api/tasks - create a task
-router.post("/", (req, res) => {
-  const { title, description } = req.body;
-  if (typeof title !== "string" || !title.trim()) {
-    return res.status(400).json({ message: "A task title is required" });
-  }
-  const newTask = {
-    id: nextId++,
-    title: title.trim(),
-    description: typeof description === "string" ? description.trim() : "",
-    completed: false
-  };
-  tasks.push(newTask);
-  res.status(201).json(newTask);
-});
+// POST /api/tasks - Create a new task
+router.post("/", async (req, res, next) => {
+  try {
+    const { title, description } = req.body;
 
-// PUT /api/tasks/:id - update a task
-router.put("/:id", (req, res) => {
-  const task = tasks.find(t => t.id === Number(req.params.id));
-  if (!task) {
-    return res.status(404).json({ message: "Task not found" });
-  }
-
-  const { title, description, completed } = req.body;
-
-  if (title !== undefined) {
     if (typeof title !== "string" || !title.trim()) {
-      return res.status(400).json({ message: "Title must be a non-empty string" });
+      return res.status(400).json({
+        message: "A task title is required"
+      });
     }
-    task.title = title.trim();
-  }
 
-  if (description !== undefined) {
-    if (typeof description !== "string") {
-      return res.status(400).json({ message: "Description must be a string" });
-    }
-    task.description = description.trim();
-  }
+    const newTask = await Task.create({
+      title: title.trim(),
+      description: typeof description === "string"
+        ? description.trim()
+        : ""
+    });
 
-  if (completed !== undefined) {
-    if (typeof completed !== "boolean") {
-      return res.status(400).json({ message: "Completed must be true or false" });
-    }
-    task.completed = completed;
+    res.status(201).json(newTask);
+  } catch (error) {
+    next(error);
   }
-
-  res.json(task);
 });
 
-// DELETE /api/tasks/:id - delete a task
-router.delete("/:id", (req, res) => {
-  const taskIndex = tasks.findIndex(t => t.id === Number(req.params.id));
-  if (taskIndex === -1) {
-    return res.status(404).json({ message: "Task not found" });
-  }
+// PUT /api/tasks/:id - Update a task
+router.put("/:id", async (req, res, next) => {
+  try {
+    const { title, description, completed } = req.body;
 
-  const deletedTask = tasks.splice(taskIndex, 1)[0];
-  res.json({ message: "Task deleted successfully", task: deletedTask });
+    if (!req.body || Object.keys(req.body).length === 0) {
+      return res.status(400).json({
+        message: "At least one field is required to update a task"
+      });
+    }
+
+    if (title !== undefined &&
+        (typeof title !== "string" || !title.trim())) {
+      return res.status(400).json({
+        message: "Title must be a non-empty string"
+      });
+    }
+
+    if (description !== undefined &&
+        typeof description !== "string") {
+      return res.status(400).json({
+        message: "Description must be a string"
+      });
+    }
+
+    if (completed !== undefined &&
+        typeof completed !== "boolean") {
+      return res.status(400).json({
+        message: "Completed must be true or false"
+      });
+    }
+
+    const task = await Task.findByIdAndUpdate(
+      req.params.id,
+      {
+        ...(title !== undefined && { title: title.trim() }),
+        ...(description !== undefined && {
+          description: description.trim()
+        }),
+        ...(completed !== undefined && { completed })
+      },
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
+    if (!task) {
+      return res.status(404).json({
+        message: "Task not found"
+      });
+    }
+
+    res.status(200).json(task);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// DELETE /api/tasks/:id - Delete a task
+router.delete("/:id", async (req, res, next) => {
+  try {
+    const task = await Task.findByIdAndDelete(req.params.id);
+
+    if (!task) {
+      return res.status(404).json({
+        message: "Task not found"
+      });
+    }
+
+    res.status(200).json({
+      message: "Task deleted successfully",
+      task
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 module.exports = router;

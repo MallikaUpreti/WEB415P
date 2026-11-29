@@ -2,117 +2,138 @@
 const express = require("express");
 const router = express.Router();
 
-// Import validation middleware
-const { validateContact } = require("../middleware/validate");
+// Import Contact model
+const Contact = require("../models/Contact");
 
-// Temporary contacts data
-let contacts = [
-  {
-    id: 1,
-    name: "Hari Sharma",
-    email: "hari@gmail.com",
-    phone: "9841234567"
-  },
-  {
-    id: 2,
-    name: "Sita Rai",
-    email: "sita@gmail.com",
-    phone: "9801234567"
+// GET /api/contacts - Get all contacts
+router.get("/", async (req, res, next) => {
+  try {
+    const contacts = await Contact.find();
+
+    res.status(200).json(contacts);
+  } catch (error) {
+    next(error);
   }
-];
-
-// Generate IDs for new contacts
-let nextId = 3;
-
-// GET all contacts
-router.get("/", (req, res) => {
-  res.json(contacts);
 });
 
-// GET a single contact
-router.get("/:id", (req, res) => {
-  const contact = contacts.find(
-    c => c.id === Number(req.params.id)
-  );
+// GET /api/contacts/:id - Get one contact
+router.get("/:id", async (req, res, next) => {
+  try {
+    const contact = await Contact.findById(req.params.id);
 
-  if (!contact) {
-    return res.status(404).json({
-      message: "Contact not found"
+    if (!contact) {
+      return res.status(404).json({
+        message: "Contact not found"
+      });
+    }
+
+    res.status(200).json(contact);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/contacts - Create a contact
+router.post("/", async (req, res, next) => {
+  try {
+    const { name, email, phone } = req.body;
+
+    if (!name || !email || !phone) {
+      return res.status(400).json({
+        message: "Name, email, and phone are required"
+      });
+    }
+
+    const newContact = await Contact.create({
+      name,
+      email,
+      phone
     });
+
+    res.status(201).json(newContact);
+  } catch (error) {
+    next(error);
   }
-
-  res.json(contact);
 });
 
-// POST - Create a new contact
-router.post("/", validateContact, (req, res) => {
-  const { name, email, phone } = req.body;
+// PUT /api/contacts/:id - Update a contact
+router.put("/:id", async (req, res, next) => {
+  try {
+    const { name, email, phone } = req.body;
 
-  const newContact = {
-    id: nextId++,
-    name: name.trim(),
-    email: email.trim(),
-    phone: phone.trim()
-  };
+    if (!req.body || Object.keys(req.body).length === 0) {
+      return res.status(400).json({
+        message: "At least one field is required to update a contact"
+      });
+    }
 
-  contacts.push(newContact);
+    if (name !== undefined &&
+        (typeof name !== "string" || !name.trim())) {
+      return res.status(400).json({
+        message: "Name must be a non-empty string"
+      });
+    }
 
-  res.status(201).json({
-    message: "Contact created successfully",
-    contact: newContact
-  });
-});
+    if (email !== undefined &&
+        (typeof email !== "string" || !email.trim())) {
+      return res.status(400).json({
+        message: "A valid email address is required"
+      });
+    }
 
-// PUT - Update a contact
-router.put("/:id", validateContact, (req, res) => {
-  const contact = contacts.find(
-    c => c.id === Number(req.params.id)
-  );
+    if (phone !== undefined &&
+        (typeof phone !== "string" || !phone.trim())) {
+      return res.status(400).json({
+        message: "A valid phone number is required"
+      });
+    }
 
-  if (!contact) {
-    return res.status(404).json({
-      message: "Contact not found"
+    const contact = await Contact.findByIdAndUpdate(
+      req.params.id,
+      {
+        ...(name !== undefined && { name: name.trim() }),
+        ...(email !== undefined && { email: email.trim() }),
+        ...(phone !== undefined && { phone: phone.trim() })
+      },
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
+    if (!contact) {
+      return res.status(404).json({
+        message: "Contact not found"
+      });
+    }
+
+    res.status(200).json({
+      message: "Contact updated successfully",
+      contact
     });
+  } catch (error) {
+    next(error);
   }
-
-  const { name, email, phone } = req.body;
-
-  if (name !== undefined) {
-    contact.name = name.trim();
-  }
-
-  if (email !== undefined) {
-    contact.email = email.trim();
-  }
-
-  if (phone !== undefined) {
-    contact.phone = phone.trim();
-  }
-
-  res.json({
-    message: "Contact updated successfully",
-    contact
-  });
 });
 
-// DELETE - Remove a contact
-router.delete("/:id", (req, res) => {
-  const index = contacts.findIndex(
-    c => c.id === Number(req.params.id)
-  );
+// DELETE /api/contacts/:id - Delete a contact
+router.delete("/:id", async (req, res, next) => {
+  try {
+    const contact = await Contact.findByIdAndDelete(req.params.id);
 
-  if (index === -1) {
-    return res.status(404).json({
-      message: "Contact not found"
+    if (!contact) {
+      return res.status(404).json({
+        message: "Contact not found"
+      });
+    }
+
+    res.status(200).json({
+      message: "Contact deleted successfully",
+      contact
     });
+  } catch (error) {
+    next(error);
   }
-
-  const deletedContact = contacts.splice(index, 1)[0];
-
-  res.json({
-    message: "Contact deleted successfully",
-    contact: deletedContact
-  });
 });
 
 module.exports = router;

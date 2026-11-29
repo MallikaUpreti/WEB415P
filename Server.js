@@ -1,5 +1,10 @@
 
+require("dotenv").config();
+
 const express = require("express");
+
+// Import database connection
+const connectDB = require("./config/db");
 
 // Import route files
 const tasksRouter = require("./project/routes/tasks");
@@ -9,9 +14,9 @@ const contactsRouter = require("./project/routes/contacts");
 const errorHandler = require("./project/middleware/errorHandler");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-// Middleware to parse JSON request bodies
+// Middleware to parse JSON
 app.use(express.json());
 
 // Home route
@@ -32,10 +37,16 @@ app.use((req, res) => {
   });
 });
 
-// Centralized error handling middleware
+// Centralized error handling
 app.use(errorHandler);
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
-});
+// Connect database before starting server
+const startServer = async () => {
+  await connectDB();
+
+  app.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+  });
+};
+
+startServer();
