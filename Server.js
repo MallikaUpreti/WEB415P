@@ -7,14 +7,35 @@ const express = require("express");
 const connectDB = require("./config/db");
 
 // Import route files
-const tasksRouter = require("./project/routes/tasks");
-const contactsRouter = require("./project/routes/contacts");
+const tasksRouter = require("./project/project-backend/routes/tasks");
+const contactsRouter = require("./project/project-backend/routes/contacts");
 
 // Import error handling middleware
-const errorHandler = require("./project/middleware/errorHandler");
+const errorHandler = require("./project/project-backend/middleware/errorHandler");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Enable CORS for React frontend
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "http://localhost:5173");
+
+  res.header(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, DELETE, OPTIONS"
+  );
+
+  res.header(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization"
+  );
+
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
 
 // Middleware to parse JSON
 app.use(express.json());
@@ -42,11 +63,16 @@ app.use(errorHandler);
 
 // Connect database before starting server
 const startServer = async () => {
-  await connectDB();
+  try {
+    await connectDB();
 
-  app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-  });
+    app.listen(PORT, () => {
+      console.log(`Server running at http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error.message);
+    process.exit(1);
+  }
 };
 
 startServer();

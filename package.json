@@ -1,0 +1,19 @@
+
+{
+  "name": "student-productivity-study-planner",
+  "version": "1.0.0",
+  "description": "Student Productivity and Study Planner API",
+  "main": "Server.js",
+  "scripts": {
+    "start": "node Server.js",
+    "dev": "node --watch Server.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "mongoose": "^9.13.1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
