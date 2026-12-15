@@ -1,11 +1,11 @@
 
-const API_URL = "http://localhost:3000/api";
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
 // ==============================
 // TASK API FUNCTIONS
 // ==============================
 
-// Get all tasks
 export async function getTasks() {
   const response = await fetch(`${API_URL}/tasks`);
 
@@ -16,8 +16,11 @@ export async function getTasks() {
   return response.json();
 }
 
-// Get one task
 export async function getTaskById(id) {
+  if (!id || id === "undefined") {
+    throw new Error("Task ID is missing.");
+  }
+
   const response = await fetch(`${API_URL}/tasks/${id}`);
 
   if (!response.ok) {
@@ -27,7 +30,6 @@ export async function getTaskById(id) {
   return response.json();
 }
 
-// Create a task
 export async function createTask(taskData) {
   const response = await fetch(`${API_URL}/tasks`, {
     method: "POST",
@@ -44,8 +46,11 @@ export async function createTask(taskData) {
   return response.json();
 }
 
-// Update a task
 export async function updateTask(id, taskData) {
+  if (!id || id === "undefined") {
+    throw new Error("Task ID is missing.");
+  }
+
   const response = await fetch(`${API_URL}/tasks/${id}`, {
     method: "PUT",
     headers: {
@@ -61,13 +66,15 @@ export async function updateTask(id, taskData) {
   return response.json();
 }
 
-// Update task completion status
 export async function updateTaskStatus(id, completed) {
   return updateTask(id, { completed });
 }
 
-// Delete a task
 export async function deleteTask(id) {
+  if (!id || id === "undefined") {
+    throw new Error("Task ID is missing.");
+  }
+
   const response = await fetch(`${API_URL}/tasks/${id}`, {
     method: "DELETE"
   });
@@ -83,7 +90,6 @@ export async function deleteTask(id) {
 // CONTACT API FUNCTIONS
 // ==============================
 
-// Get all contacts
 export async function getContacts() {
   const response = await fetch(`${API_URL}/contacts`);
 
@@ -94,8 +100,11 @@ export async function getContacts() {
   return response.json();
 }
 
-// Get one contact
 export async function getContactById(id) {
+  if (!id || id === "undefined") {
+    throw new Error("Contact ID is missing.");
+  }
+
   const response = await fetch(`${API_URL}/contacts/${id}`);
 
   if (!response.ok) {
@@ -105,7 +114,6 @@ export async function getContactById(id) {
   return response.json();
 }
 
-// Create a contact
 export async function createContact(contactData) {
   const response = await fetch(`${API_URL}/contacts`, {
     method: "POST",
@@ -122,8 +130,11 @@ export async function createContact(contactData) {
   return response.json();
 }
 
-// Update a contact
 export async function updateContact(id, contactData) {
+  if (!id || id === "undefined") {
+    throw new Error("Contact ID is missing.");
+  }
+
   const response = await fetch(`${API_URL}/contacts/${id}`, {
     method: "PUT",
     headers: {
@@ -139,8 +150,11 @@ export async function updateContact(id, contactData) {
   return response.json();
 }
 
-// Delete a contact
 export async function deleteContact(id) {
+  if (!id || id === "undefined") {
+    throw new Error("Contact ID is missing.");
+  }
+
   const response = await fetch(`${API_URL}/contacts/${id}`, {
     method: "DELETE"
   });

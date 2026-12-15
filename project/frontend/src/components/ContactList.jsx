@@ -1,32 +1,42 @@
+
+import { useState, useEffect } from "react";
+import { getContacts } from "../services/api";
 import ContactCard from "./ContactCard";
 
 function ContactList() {
-  const contacts = [
-    {
-      id: 1,
-      name: "Hari Sharma",
-      email: "hari@gmail.com",
-      phone: "9841234567"
-    },
-    {
-      id: 2,
-      name: "Sita Rai",
-      email: "sita@gmail.com",
-      phone: "9801234567"
-    },
-    {
-      id: 3,
-      name: "Ram Thapa",
-      email: "ram@gmail.com",
-      phone: "9812345678"
+  const [contacts, setContacts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchContacts() {
+      try {
+        const data = await getContacts();
+        setContacts(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
     }
-  ];
+
+    fetchContacts();
+  }, []);
+
+  if (loading) return <p>Loading contacts...</p>;
+
+  if (error) return <p>{error}</p>;
+
+  if (contacts.length === 0) {
+    return <p>No contacts found. Add your first contact!</p>;
+  }
 
   return (
     <div className="contact-list">
       {contacts.map((contact) => (
         <ContactCard
-          key={contact.id}
+          key={contact._id}
+          id={contact._id}
           name={contact.name}
           email={contact.email}
           phone={contact.phone}
