@@ -578,8 +578,9 @@
 
 .contact-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 17px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
 }
 
 .contact-card {
@@ -802,5 +803,230 @@
 
   .task-form {
     padding: 20px;
+  }
+}
+
+/* =========================================
+   13. WEEK 8 RESPONSIVE IMPROVEMENTS
+========================================= */
+
+/* Global overflow protection */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+/* Search and filter controls */
+.task-controls,
+.contact-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+
+.task-controls input,
+.contact-controls input {
+  flex: 1;
+  min-width: 200px;
+  padding: 12px 14px;
+  border: 1px solid #deddea;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+}
+
+.task-controls select {
+  min-width: 150px;
+  padding: 12px;
+  border: 1px solid #deddea;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 14px;
+}
+
+.task-controls input:focus,
+.contact-controls input:focus,
+.task-controls select:focus {
+  border-color: #7161dc;
+  box-shadow: 0 0 0 3px rgba(113, 97, 220, 0.1);
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin: 28px 0;
+  flex-wrap: wrap;
+}
+
+.pagination button {
+  padding: 10px 17px;
+  border: none;
+  border-radius: 8px;
+  background: #5145cd;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: #4035ad;
+}
+
+.pagination button:disabled {
+  background: #d8d5e9;
+  color: #77738c;
+  cursor: not-allowed;
+}
+
+.pagination span {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Disabled buttons */
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Tablet screens */
+@media (max-width: 950px) {
+  .dashboard-header {
+    padding: 28px;
+  }
+
+  .welcome-illustration {
+    margin-right: 10px;
+  }
+
+  .task-controls input,
+  .contact-controls input {
+    min-width: 180px;
+  }
+}
+
+/* Mobile screens */
+@media (max-width: 650px) {
+  .main-content {
+    width: calc(100% - 28px);
+    padding: 20px 0 40px;
+  }
+
+  .navbar {
+    justify-content: center;
+  }
+
+  .navbar-logo {
+    margin-right: auto;
+  }
+
+  .navbar-links {
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  .navbar-links a {
+    font-size: 12px;
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .welcome-illustration {
+    align-self: flex-end;
+  }
+
+  .dashboard-header h1 {
+    font-size: 23px;
+  }
+
+  .task-controls,
+  .contact-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .task-controls input,
+  .task-controls select,
+  .contact-controls input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pagination {
+    gap: 10px;
+  }
+
+  .pagination button {
+    padding: 10px 13px;
+  }
+
+  .section-heading {
+    flex-wrap: wrap;
+  }
+
+  .task-form {
+    max-width: 100%;
+    padding: 18px;
+  }
+
+  .task-form button {
+    width: 100%;
+  }
+
+  .add-task-link {
+    max-width: 100%;
+  }
+
+  .task-card-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+/* Very small mobile screens */
+@media (max-width: 380px) {
+  .navbar-logo h2 {
+    font-size: 17px;
+  }
+
+  .navbar-links {
+    gap: 10px;
+  }
+
+  .dashboard-header {
+    padding: 20px 16px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 21px;
+  }
+
+  .progress-section,
+  .tasks-section {
+    padding: 16px;
+  }
+
+  .pagination {
+    gap: 7px;
   }
 }

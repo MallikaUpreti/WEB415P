@@ -14,8 +14,14 @@ function AddTask() {
   async function handleSubmit(event) {
     event.preventDefault();
 
+    // Validate task title
     if (!title.trim()) {
       setError("Please enter a task title.");
+      return;
+    }
+
+    if (title.trim().length > 100) {
+      setError("Task title cannot exceed 100 characters.");
       return;
     }
 
@@ -30,7 +36,7 @@ function AddTask() {
 
       navigate("/tasks");
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Failed to create task. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -43,19 +49,26 @@ function AddTask() {
 
       <form onSubmit={handleSubmit} className="task-form">
         <div>
-          <label>Task Title</label>
+          <label htmlFor="task-title">Task Title</label>
           <input
+            id="task-title"
             type="text"
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={(event) => {
+              setTitle(event.target.value);
+              setError("");
+            }}
             placeholder="Enter task title"
+            maxLength={100}
             required
           />
+          <small>{title.length}/100 characters</small>
         </div>
 
         <div>
-          <label>Description</label>
+          <label htmlFor="task-description">Description</label>
           <textarea
+            id="task-description"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Enter task description"
@@ -63,7 +76,11 @@ function AddTask() {
           />
         </div>
 
-        {error && <p className="error-message">{error}</p>}
+        {error && (
+          <p className="error-message" role="alert">
+            {error}
+          </p>
+        )}
 
         <button type="submit" disabled={loading}>
           {loading ? "Saving..." : "Add Task"}
